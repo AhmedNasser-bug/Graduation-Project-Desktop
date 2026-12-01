@@ -124,7 +124,7 @@ public sealed class AnalyticsViewModel : ObservableObject
 
         string trimmed = loincCode.Trim();
         return LoincDisplayLookup.TryGetValue(trimmed, out string? analyteName)
-            ? $"{analyteName} ({trimmed})"
+            ? analyteName
             : trimmed;
     }
 
@@ -730,7 +730,7 @@ public sealed class AnalyticsViewModel : ObservableObject
         }
 
         var trend = SelectedLabTrend;
-        LabChartTitle = $"{trend.AnalyteName} ({trend.LoincCode})";
+        LabChartTitle = trend.AnalyteName;
         LabChartUnit = trend.CanonicalUnit;
         LabNormalLow = trend.NormalRangeLow;
         LabNormalHigh = trend.NormalRangeHigh;

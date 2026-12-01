@@ -1,0 +1,263 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:NephroEdge.Desktop.ViewModels"
+             x:Class="NephroEdge.Desktop.Views.PatientIntakeView"
+             x:DataType="vm:PatientIntakeViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,16,16" Spacing="16">
+
+      <!-- Page Header: Strict 20px Title + 14px Subtitle + Secondary/Ghost Actions -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Text="Add Patient &amp; Reports" Classes="page-title" />
+          <TextBlock Text="Store patient details, initial blood reports, and session vitals locally."
+                     Classes="page-subtitle" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="FillSamplePatientButton"
+                  Classes="pill secondary"
+                  Command="{Binding FillSamplePatientCommand}"
+                  Content="Fill Sample Patient"
+                  Padding="16,8" />
+          <Button x:Name="ClearIntakeButton"
+                  Classes="ghost"
+                  Command="{Binding ClearFormCommand}"
+                  Content="Clear" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Main 2-Column Layout: Left Intake Form + Right Stored Patients -->
+      <Grid ColumnDefinitions="1.38*,16,0.62*">
+
+        <!-- Left Elevated Card: Patient + Initial Reports -->
+        <Border Grid.Column="0" Classes="surface-card compact">
+          <StackPanel Spacing="16">
+
+            <!-- Section 1: Patient Details -->
+            <StackPanel Spacing="8">
+              <TextBlock Text="1. Patient Details" Classes="card-title" />
+
+              <Grid ColumnDefinitions="*,8,*,8,*" RowDefinitions="Auto,Auto,Auto">
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,8">
+                  <TextBlock Text="First Name" Classes="field-label" />
+                  <TextBox x:Name="IntakeFirstNameTextBox" Classes="clinical" Text="{Binding FirstName}" Watermark="e.g. Amira" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,8">
+                  <TextBlock Text="Last Name" Classes="field-label" />
+                  <TextBox x:Name="IntakeLastNameTextBox" Classes="clinical" Text="{Binding LastName}" Watermark="e.g. El-Masry" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,8">
+                  <TextBlock Text="Date of Birth" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding DateOfBirth}" Watermark="YYYY-MM-DD" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,8">
+                  <TextBlock Text="Sex" Classes="field-label" />
+                  <ComboBox Classes="clinical" HorizontalAlignment="Stretch" ItemsSource="{Binding SexOptions}" SelectedItem="{Binding SelectedSex}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,8">
+                  <TextBlock Text="Height (cm)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding HeightCmText}" Watermark="e.g. 162" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,8">
+                  <TextBlock Text="Dry Weight (kg)" Classes="field-label" />
+                  <TextBox x:Name="IntakeDryWeightTextBox" Classes="clinical" Text="{Binding DryWeightKgText}" Watermark="e.g. 72.1" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="0">
+                  <TextBlock Text="Vascular Access" Classes="field-label" />
+                  <ComboBox Classes="clinical" HorizontalAlignment="Stretch" ItemsSource="{Binding AccessOptions}" SelectedItem="{Binding SelectedAccessType}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="2">
+                  <TextBlock Text="Isolation Status" Classes="field-label" />
+                  <ComboBox Classes="clinical" HorizontalAlignment="Stretch" ItemsSource="{Binding IsolationOptions}" SelectedItem="{Binding SelectedIsolation}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="4">
+                  <TextBlock Text="Chair / Bed" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding BedNumber}" Watermark="e.g. BED-01" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource BorderBrush}" />
+
+            <!-- Section 2: Initial Blood Reports & Session Readings -->
+            <StackPanel Spacing="8">
+              <TextBlock Text="2. Initial Blood Reports &amp; Session Readings" Classes="card-title" />
+
+              <Grid ColumnDefinitions="*,8,*,8,*" RowDefinitions="Auto,Auto">
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,8">
+                  <TextBlock Text="Prev K+ (mmol/L)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding PreviousPotassiumText}" Watermark="e.g. 5.2" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,8">
+                  <TextBlock Text="Latest K+ (mmol/L)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding LatestPotassiumText}" Watermark="e.g. 6.5" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,8">
+                  <TextBlock Text="Hemoglobin (g/dL)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding HemoglobinText}" Watermark="e.g. 9.6" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0">
+                  <TextBlock Text="Pre BP (Sys / Dia)" Classes="field-label" />
+                  <Grid ColumnDefinitions="*,8,*">
+                    <TextBox Grid.Column="0" Classes="clinical" Text="{Binding PreSystolicBpText}" Watermark="140" />
+                    <TextBox Grid.Column="2" Classes="clinical" Text="{Binding PreDiastolicBpText}" Watermark="86" />
+                  </Grid>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2">
+                  <TextBlock Text="Current BP (Sys / Dia)" Classes="field-label" />
+                  <Grid ColumnDefinitions="*,8,*">
+                    <TextBox Grid.Column="0" Classes="clinical" Text="{Binding CurrentSystolicBpText}" Watermark="84" />
+                    <TextBox Grid.Column="2" Classes="clinical" Text="{Binding CurrentDiastolicBpText}" Watermark="52" />
+                  </Grid>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="4">
+                  <TextBlock Text="Fluid Goal (mL)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding TargetUfMlText}" Watermark="e.g. 2800" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+
+            <!-- Primary Action Row -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <TextBlock Grid.Column="0"
+                         Text="{Binding StatusMessage}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource SafeTealBrush}"
+                         VerticalAlignment="Center"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding !IsError}" />
+
+              <TextBlock Grid.Column="0"
+                         Text="{Binding StatusMessage}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource HighRedInkBrush}"
+                         VerticalAlignment="Center"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding IsError}" />
+
+              <Button x:Name="SavePatientAndReportsButton"
+                      Grid.Column="1"
+                      Classes="pill primary"
+                      Command="{Binding SavePatientCommand}"
+                      Content="Save Patient &amp; Reports"
+                      Padding="24,8" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Right Elevated Card: Stored Patients List & Empty State -->
+        <Border Grid.Column="2" Classes="surface-card compact" VerticalAlignment="Top">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Stored Patients" Classes="card-title" />
+              <TextBlock Text="{Binding StoredPatientsCountText}"
+                         FontSize="12"
+                         Foreground="{StaticResource MutedInkBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Refactoring UI Empty State: Subtle Icon + Concise Copy + Actionable Starter CTA -->
+            <Border IsVisible="{Binding HasNoPatients}"
+                    Classes="recessed-box"
+                    Padding="16,24">
+              <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <Border Width="36"
+                        Height="36"
+                        CornerRadius="18"
+                        Background="{StaticResource SafeTealSoftBrush}"
+                        BorderBrush="{StaticResource SafeTealBorderBrush}"
+                        BorderThickness="1"
+                        HorizontalAlignment="Center">
+                  <TextBlock Text="+"
+                             FontSize="20"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource SafeTealBrush}"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="No Patients Yet"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource InkBrush}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Save your first patient and blood reports to unlock Analysis, Machine Settings, and ML Risk."
+                           FontSize="12"
+                           Foreground="{StaticResource MutedInkBrush}"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap" />
+                <Button Classes="pill secondary"
+                        Command="{Binding FillSamplePatientCommand}"
+                        Content="Fill Sample Patient"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0"
+                        Padding="16,8" />
+              </StackPanel>
+            </Border>
+
+            <!-- Populated Patients List -->
+            <ItemsControl IsVisible="{Binding HasStoredPatients}" ItemsSource="{Binding StoredPatients}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="recessed-box"
+                          Padding="16,8"
+                          Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FullName}"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource InkBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock FontSize="12" Foreground="{StaticResource MutedInkBrush}">
+                          <Run Text="Dry Weight: " />
+                          <Run Text="{Binding CurrentDryWeightKg, StringFormat='{}{0:0.#} kg'}"
+                               FontFamily="{StaticResource ClinicalMonoFont}"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource InkBrush}" />
+                        </TextBlock>
+                      </StackPanel>
+
+                      <Button Grid.Column="1"
+                              Classes="pill secondary"
+                              Content="Analyze →"
+                              Padding="12,4"
+                              VerticalAlignment="Center"
+                              Command="{Binding $parent[UserControl].((vm:PatientIntakeViewModel)DataContext).OpenPatientAnalysisCommand}"
+                              CommandParameter="{Binding PatientId}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button x:Name="ProceedToAnalysisButton"
+                    IsVisible="{Binding CanJumpToAnalysis}"
+                    Classes="pill secondary"
+                    Command="{Binding OpenPatientAnalysisCommand}"
+                    Content="Go to Step 2: Analysis →"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="16,8" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

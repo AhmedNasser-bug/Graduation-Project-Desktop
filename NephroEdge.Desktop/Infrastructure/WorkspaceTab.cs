@@ -1,12 +1,16 @@
 namespace NephroEdge.Desktop.Infrastructure;
 
 /// <summary>
-/// Primary top-level workspaces inside the NephroEdge Doctor Desktop shell.
+/// Primary workspaces inside the NephroGuard Doctor Desktop shell,
+/// organized around the 4 core clinical tasks plus optional secondary views.
 /// </summary>
 public enum WorkspaceTab
 {
-    ShiftGrid = 0,
+    PatientIntake = 0,
     PatientAnalytics = 1,
-    SafetyRxWorkbench = 2,
-    SyncMonitor = 3
+    MachineSettings = 2,
+    PrescribeRisk = 3,
+    ShiftGrid = 4,
+    SafetyRxWorkbench = 5,
+    SyncMonitor = 6
 }

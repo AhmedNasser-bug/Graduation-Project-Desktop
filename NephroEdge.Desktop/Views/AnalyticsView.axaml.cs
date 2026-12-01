@@ -114,6 +114,26 @@ public partial class AnalyticsView : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnViewDataContextChanged;
+        AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(ScrollToTop);
+        PropertyChanged += (_, args) =>
+        {
+            if (args.Property == IsVisibleProperty && IsVisible)
+            {
+                Dispatcher.UIThread.Post(ScrollToTop);
+            }
+        };
+
+        var analyteList = this.FindControl<ListBox>("RecordedAnalytesListBox");
+        if (analyteList is not null)
+        {
+            analyteList.AddHandler(RequestBringIntoViewEvent, (_, e) =>
+            {
+                if (!analyteList.IsPointerOver && !analyteList.IsKeyboardFocusWithin)
+                {
+                    e.Handled = true;
+                }
+            }, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        }
     }
 
     public void ScrollToTop()

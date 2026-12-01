@@ -54,7 +54,7 @@ public partial class MainWindow : Window
         {
             case Key.D1:
             case Key.NumPad1:
-                vm.SelectWorkspaceTab(WorkspaceTab.ShiftGrid);
+                vm.SelectWorkspaceTab(WorkspaceTab.PatientIntake);
                 e.Handled = true;
                 break;
 
@@ -66,13 +66,13 @@ public partial class MainWindow : Window
 
             case Key.D3:
             case Key.NumPad3:
-                vm.SelectWorkspaceTab(WorkspaceTab.SafetyRxWorkbench);
+                vm.SelectWorkspaceTab(WorkspaceTab.MachineSettings);
                 e.Handled = true;
                 break;
 
             case Key.D4:
             case Key.NumPad4:
-                vm.SelectWorkspaceTab(WorkspaceTab.SyncMonitor);
+                vm.SelectWorkspaceTab(WorkspaceTab.PrescribeRisk);
                 e.Handled = true;
                 break;
 

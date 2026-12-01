@@ -5,43 +5,70 @@
     <infra:ClinicalDisplayConverter x:Key="ClinicalDisplayConverter" />
 
     <!-- IEC 60601-1-8 Multi-Modal Clinical & Technical Palette -->
-    <Color x:Key="HighRedColor">#D92D20</Color>
+    <Color x:Key="HighRedColor">#DC2626</Color>
     <Color x:Key="HighRedSoftColor">#FEF2F2</Color>
+    <Color x:Key="HighRedBorderColor">#F5B7B1</Color>
     <Color x:Key="HighRedInkColor">#991B1B</Color>
 
     <Color x:Key="MediumAmberColor">#D97706</Color>
     <Color x:Key="MediumAmberSoftColor">#FFFBEB</Color>
+    <Color x:Key="MediumAmberBorderColor">#FCD34D</Color>
     <Color x:Key="MediumAmberInkColor">#92400E</Color>
 
     <Color x:Key="TechCyanColor">#0E7490</Color>
     <Color x:Key="TechCyanSoftColor">#ECFEFF</Color>
+    <Color x:Key="TechCyanBorderColor">#A5F3FC</Color>
     <Color x:Key="TechCyanInkColor">#155E75</Color>
 
     <Color x:Key="SteadyCyanColor">#0E7490</Color>
     <Color x:Key="SteadyCyanSoftColor">#ECFEFF</Color>
     <Color x:Key="SteadyCyanInkColor">#155E75</Color>
 
-    <Color x:Key="SafeTealColor">#0F766E</Color>
-    <Color x:Key="SafeTealSoftColor">#F0FDFA</Color>
-    <Color x:Key="SafeTealInkColor">#115E59</Color>
+    <!-- NephroGuard Official Brand & Cool-Neutral Scale (WCAG AA Verified) -->
+    <Color x:Key="BrandNavyColor">#0B2545</Color>
+    <Color x:Key="BrandAdmiralColor">#134074</Color>
+    <Color x:Key="BrandAdmiralBorderColor">#23558C</Color>
+    <Color x:Key="BrandTealAccentColor">#00A896</Color>
+    <Color x:Key="BrandTealLightTextColor">#86EEE0</Color>
+    <Color x:Key="DarkMutedInkColor">#CBD5E1</Color>
+    <Color x:Key="DarkSoftInkColor">#E2E8F0</Color>
 
-    <Color x:Key="CanvasColor">#F8FAFC</Color>
+    <Color x:Key="SafeTealColor">#0D6E64</Color>
+    <Color x:Key="SafeTealDarkColor">#09524B</Color>
+    <Color x:Key="SafeTealSoftColor">#E8F6F4</Color>
+    <Color x:Key="SafeTealBorderColor">#99DFD6</Color>
+    <Color x:Key="SafeTealInkColor">#0B2545</Color>
+
+    <Color x:Key="CanvasColor">#F4F7F6</Color>
     <Color x:Key="SurfaceColor">#FFFFFF</Color>
-    <Color x:Key="SurfaceSubtleColor">#F1F5F9</Color>
-    <Color x:Key="BorderColor">#E2E8F0</Color>
-    <Color x:Key="InkColor">#0F172A</Color>
-    <Color x:Key="MutedInkColor">#475569</Color>
+    <Color x:Key="SurfaceSubtleColor">#F1F5F4</Color>
+    <Color x:Key="BorderColor">#DCE5E8</Color>
+    <Color x:Key="BorderStrongColor">#BFD0D6</Color>
+    <Color x:Key="InkColor">#0B2545</Color>
+    <Color x:Key="MutedInkColor">#475B6E</Color>
+    <Color x:Key="SubtleInkColor">#5C7185</Color>
+
+    <SolidColorBrush x:Key="BrandNavyBrush" Color="{StaticResource BrandNavyColor}" />
+    <SolidColorBrush x:Key="BrandAdmiralBrush" Color="{StaticResource BrandAdmiralColor}" />
+    <SolidColorBrush x:Key="BrandAdmiralBorderBrush" Color="{StaticResource BrandAdmiralBorderColor}" />
+    <SolidColorBrush x:Key="BrandTealAccentBrush" Color="{StaticResource BrandTealAccentColor}" />
+    <SolidColorBrush x:Key="BrandTealLightTextBrush" Color="{StaticResource BrandTealLightTextColor}" />
+    <SolidColorBrush x:Key="DarkMutedInkBrush" Color="{StaticResource DarkMutedInkColor}" />
+    <SolidColorBrush x:Key="DarkSoftInkBrush" Color="{StaticResource DarkSoftInkColor}" />
 
     <SolidColorBrush x:Key="HighRedBrush" Color="{StaticResource HighRedColor}" />
     <SolidColorBrush x:Key="HighRedSoftBrush" Color="{StaticResource HighRedSoftColor}" />
+    <SolidColorBrush x:Key="HighRedBorderBrush" Color="{StaticResource HighRedBorderColor}" />
     <SolidColorBrush x:Key="HighRedInkBrush" Color="{StaticResource HighRedInkColor}" />
 
     <SolidColorBrush x:Key="MediumAmberBrush" Color="{StaticResource MediumAmberColor}" />
     <SolidColorBrush x:Key="MediumAmberSoftBrush" Color="{StaticResource MediumAmberSoftColor}" />
+    <SolidColorBrush x:Key="MediumAmberBorderBrush" Color="{StaticResource MediumAmberBorderColor}" />
     <SolidColorBrush x:Key="MediumAmberInkBrush" Color="{StaticResource MediumAmberInkColor}" />
 
     <SolidColorBrush x:Key="TechCyanBrush" Color="{StaticResource TechCyanColor}" />
     <SolidColorBrush x:Key="TechCyanSoftBrush" Color="{StaticResource TechCyanSoftColor}" />
+    <SolidColorBrush x:Key="TechCyanBorderBrush" Color="{StaticResource TechCyanBorderColor}" />
     <SolidColorBrush x:Key="TechCyanInkBrush" Color="{StaticResource TechCyanInkColor}" />
 
     <SolidColorBrush x:Key="SteadyCyanBrush" Color="{StaticResource SteadyCyanColor}" />
@@ -49,15 +76,19 @@
     <SolidColorBrush x:Key="SteadyCyanInkBrush" Color="{StaticResource SteadyCyanInkColor}" />
 
     <SolidColorBrush x:Key="SafeTealBrush" Color="{StaticResource SafeTealColor}" />
+    <SolidColorBrush x:Key="SafeTealDarkBrush" Color="{StaticResource SafeTealDarkColor}" />
     <SolidColorBrush x:Key="SafeTealSoftBrush" Color="{StaticResource SafeTealSoftColor}" />
+    <SolidColorBrush x:Key="SafeTealBorderBrush" Color="{StaticResource SafeTealBorderColor}" />
     <SolidColorBrush x:Key="SafeTealInkBrush" Color="{StaticResource SafeTealInkColor}" />
 
     <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource CanvasColor}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
     <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="{StaticResource SurfaceSubtleColor}" />
     <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
     <SolidColorBrush x:Key="InkBrush" Color="{StaticResource InkColor}" />
     <SolidColorBrush x:Key="MutedInkBrush" Color="{StaticResource MutedInkColor}" />
+    <SolidColorBrush x:Key="SubtleInkBrush" Color="{StaticResource SubtleInkColor}" />
 
     <FontFamily x:Key="ClinicalSansFont">Inter, Segoe UI, Arial</FontFamily>
     <FontFamily x:Key="ClinicalMonoFont">Cascadia Mono, Consolas, Courier New</FontFamily>
@@ -67,7 +98,7 @@
     <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     <Setter Property="FontFamily" Value="{StaticResource ClinicalSansFont}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
   </Style>
 
   <!-- 3-Tier Clinical Clarity Typography -->
@@ -126,14 +157,83 @@
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
   </Style>
 
+  <!-- Canonical Shared Surfaces & Refactoring UI Hierarchy (CSS-ARCH-01) -->
+  <Style Selector="Border.surface-card">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #120B2545, 0 4 12 0 #0A0B2545" />
+  </Style>
+
+  <Style Selector="Border.surface-card.compact">
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <Style Selector="Border.recessed-box">
+    <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <Style Selector="TextBlock.page-title">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.page-subtitle">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="TextBlock.card-title">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.kicker">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+    <Setter Property="Foreground" Value="{StaticResource SubtleInkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource SubtleInkBrush}" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+
   <!-- Card & Container Surfaces -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="12" />
-    <Setter Property="Padding" Value="18" />
-    <Setter Property="BoxShadow" Value="0 2 8 0 #0D0F172A" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #120B2545, 0 4 12 0 #0A0B2545" />
   </Style>
 
   <Style Selector="Border.card-subtle">
@@ -179,10 +279,11 @@
     <Setter Property="BorderBrush" Value="{StaticResource SafeTealBrush}" />
   </Style>
 
-  <!-- Pill Buttons -->
+  <!-- Pill Buttons (Refactoring UI 3-Tier Button Hierarchy) -->
   <Style Selector="Button.pill">
-    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="16,8" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -193,17 +294,18 @@
     <Setter Property="Background" Value="{StaticResource SafeTealBrush}" />
     <Setter Property="Foreground" Value="#FFFFFF" />
     <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Effect" Value="{x:Null}" />
   </Style>
 
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource SafeTealInkBrush}" />
+    <Setter Property="Background" Value="{StaticResource SafeTealDarkBrush}" />
     <Setter Property="Foreground" Value="#FFFFFF" />
   </Style>
 
   <Style Selector="Button.secondary">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
@@ -252,12 +354,12 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="Padding" Value="8,8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -269,7 +371,7 @@
 
   <Style Selector="Button.nav-rail.active">
     <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
-    <Setter Property="BorderBrush" Value="#99F6E4" />
+    <Setter Property="BorderBrush" Value="{StaticResource SafeTealBorderBrush}" />
     <Setter Property="Foreground" Value="{StaticResource SafeTealInkBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
@@ -283,10 +385,12 @@
   <Style Selector="TextBox.clinical">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
   </Style>
 
   <Style Selector="TextBox.clinical:focus /template/ Border#PART_BorderElement">
@@ -297,9 +401,11 @@
   <Style Selector="ComboBox.clinical">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
   </Style>
 
   <Style Selector="ComboBox.clinical:focus">
@@ -334,35 +440,143 @@
     <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Padding" Value="3" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
   </Style>
 
   <Style Selector="Button.seg-tab">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="7" />
-    <Setter Property="Padding" Value="12,6" />
-    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="16,4" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
 
   <Style Selector="Button.seg-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#E2E8F0" />
+    <Setter Property="Background" Value="{StaticResource BorderBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
   </Style>
 
   <Style Selector="Button.seg-tab.active">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="Bold" />
   </Style>
 
   <Style Selector="Button.seg-tab.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+
+  <!-- Shared Analytics & Filter Pills (Harmonized SafeTeal Brand Scale) -->
+  <Style Selector="Button.bio-pill">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.bio-pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+  <Style Selector="Button.bio-pill.active">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SafeTealBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource SafeTealInkBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.bio-pill.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource SafeTealInkBrush}" />
+  </Style>
+
+  <Style Selector="Button.window-pill">
+    <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.window-pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BorderBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+  <Style Selector="Button.window-pill.active">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SafeTealBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource SafeTealInkBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.window-pill.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource SafeTealInkBrush}" />
+  </Style>
+
+  <Style Selector="Button.pill.secondary.drawer-open">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SafeTealBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource SafeTealBrush}" />
+  </Style>
+
+  <Style Selector="Border.kpi-chip">
+    <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16,8" />
+  </Style>
+
+  <Style Selector="Expander.clean-expander">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="ListBox#RecordedAnalytesListBox ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,8,4" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox#RecordedAnalytesListBox ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox#RecordedAnalytesListBox ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox#RecordedAnalytesListBox ListBoxItem Border.analyte-card">
+    <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="12,4" />
+  </Style>
+  <Style Selector="ListBox#RecordedAnalytesListBox ListBoxItem:pointerover Border.analyte-card">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SafeTealBorderBrush}" />
+  </Style>
+  <Style Selector="ListBox#RecordedAnalytesListBox ListBoxItem:selected Border.analyte-card">
+    <Setter Property="Background" Value="{StaticResource SafeTealSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource SafeTealBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
   <!-- Thin UF Progress Bar (MinWidth overridden from Fluent 200px default) -->

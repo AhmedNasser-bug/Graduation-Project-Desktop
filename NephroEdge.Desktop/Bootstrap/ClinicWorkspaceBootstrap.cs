@@ -39,11 +39,15 @@ public sealed class ClinicWorkspaceBootstrap : IDisposable
     public MendeleySeedReport? InitialSeedReport { get; }
     public string? StartupWarning { get; private set; }
 
+    public const string DefaultDoctorStaffId = "DR-LOCAL-01";
+    public const string DefaultNurseStaffId = "NR-LOCAL-01";
+
     public ClinicWorkspaceBootstrap(
         string? workspaceDirectory = null,
         bool startSyncHost = true,
         LocalSyncHostOptions? syncHostOptions = null,
-        string? mendeleyZipPathOverride = null)
+        string? mendeleyZipPathOverride = null,
+        bool seedMendeleyDemoData = false)
     {
         WorkspaceDirectory = string.IsNullOrWhiteSpace(workspaceDirectory)
             ? Path.Combine(
@@ -56,8 +60,9 @@ public sealed class ClinicWorkspaceBootstrap : IDisposable
         SqliteDbPath = Path.Combine(WorkspaceDirectory, "clinic_edge.sqlite");
         LiteDbPath = Path.Combine(WorkspaceDirectory, "clinic_edge.litedb");
 
-        string? preResolvedZipPath = ResolveMendeleyZipPath(mendeleyZipPathOverride);
-        if (File.Exists(SqliteDbPath) && preResolvedZipPath is not null)
+        bool shouldSeedMendeley = seedMendeleyDemoData || !string.IsNullOrWhiteSpace(mendeleyZipPathOverride);
+        string? preResolvedZipPath = shouldSeedMendeley ? ResolveMendeleyZipPath(mendeleyZipPathOverride) : null;
+        if (shouldSeedMendeley && File.Exists(SqliteDbPath) && preResolvedZipPath is not null)
         {
             var probeDriver = new DbConnectionFactory(SqliteDbPath);
             bool needsFreshSeed;
@@ -96,8 +101,10 @@ public sealed class ClinicWorkspaceBootstrap : IDisposable
             var schemaBootstrap = scope.ServiceProvider.GetRequiredService<SchemaBootstrapRepository>();
             schemaBootstrap.InitializeRelationalAndNoSqlSchemas(ResolveSqlScriptsDirectory());
 
+            EnsureDefaultClinicStaff(scope.ServiceProvider.GetRequiredService<ICatalogRepository>());
+
             var patientRepo = scope.ServiceProvider.GetRequiredService<IPatientRepository>();
-            if (patientRepo.GetTotalPatientCount() == 0)
+            if (shouldSeedMendeley && patientRepo.GetTotalPatientCount() == 0)
             {
                 string? zipPath = preResolvedZipPath ?? ResolveMendeleyZipPath(mendeleyZipPathOverride);
                 if (zipPath is not null)
@@ -116,6 +123,31 @@ public sealed class ClinicWorkspaceBootstrap : IDisposable
         {
             TryStartSyncHost(_syncHostOptions);
         }
+    }
+
+    private static void EnsureDefaultClinicStaff(ICatalogRepository catalogs)
+    {
+        catalogs.UpsertStaffMember(new Persistence_Unit.Entities.StaffMemberRecord(
+            StaffId: DefaultDoctorStaffId,
+            FirstName: "Tarek",
+            MiddleName: "Hassan",
+            LastName: "El-Masry",
+            RoleName: "Doctor",
+            LicenseNumber: "EG-NEPH-88412",
+            PasswordHash: "LOCAL_CLINIC_WORKSTATION",
+            IsActive: 1,
+            CreatedAtUtc: "2026-11-01T08:00:00Z"));
+
+        catalogs.UpsertStaffMember(new Persistence_Unit.Entities.StaffMemberRecord(
+            StaffId: DefaultNurseStaffId,
+            FirstName: "Mona",
+            MiddleName: "Adel",
+            LastName: "Kamel",
+            RoleName: "Nurse",
+            LicenseNumber: "EG-RN-44109",
+            PasswordHash: "LOCAL_CLINIC_WORKSTATION",
+            IsActive: 1,
+            CreatedAtUtc: "2026-11-01T08:00:00Z"));
     }
 
     public async Task RestartSyncHostAsync(LocalSyncBindMode bindMode)

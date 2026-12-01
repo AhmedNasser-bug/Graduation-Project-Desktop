@@ -1,0 +1,212 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:NephroEdge.Desktop.ViewModels"
+             x:Class="NephroEdge.Desktop.Views.MachineSettingsView"
+             x:DataType="vm:SafetyRxWorkbenchViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,16,16" Spacing="16">
+
+      <!-- Calm Header -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Text="Machine Settings" Classes="page-title" />
+          <TextBlock Text="Configure target dry weight, flow rates, dialyzer, and dialysate bath."
+                     Classes="page-subtitle" />
+        </StackPanel>
+
+        <Button x:Name="MachineFillDefaultsButton"
+                Grid.Column="1"
+                Classes="pill secondary"
+                Command="{Binding FillStandardDefaultsCommand}"
+                Content="Use Standard Settings"
+                VerticalAlignment="Center"
+                Padding="16,8" />
+      </Grid>
+
+      <!-- Main 2-Column Layout -->
+      <Grid ColumnDefinitions="1.38*,16,0.62*">
+
+        <!-- Left Elevated Card: Dry Weight + Dialysis Machine Data -->
+        <Border Grid.Column="0" Classes="surface-card compact">
+          <StackPanel Spacing="16">
+
+            <!-- Section 1: Target Dry Weight -->
+            <StackPanel Spacing="8">
+              <TextBlock Text="1. Target Dry Weight" Classes="card-title" />
+              <Grid ColumnDefinitions="120,8,*,8,Auto">
+                <StackPanel Grid.Column="0">
+                  <TextBlock Text="Weight (kg)" Classes="field-label" />
+                  <TextBox x:Name="MachineDryWeightTextBox" Classes="clinical" Text="{Binding NewDryWeightKgText}" Watermark="e.g. 71.8" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Text="Reason (optional)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding DryWeightRationaleText}" Watermark="e.g. Fluid adjustment" />
+                </StackPanel>
+                <Button x:Name="MachineSaveWeightButton"
+                        Grid.Column="4"
+                        Classes="pill secondary"
+                        Command="{Binding SaveDryWeightCommand}"
+                        Content="Update Weight"
+                        VerticalAlignment="Bottom"
+                        Padding="16,8" />
+              </Grid>
+
+              <TextBlock Text="{Binding DryWeightStatusMessage}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource SafeTealBrush}"
+                         IsVisible="{Binding DryWeightStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource BorderBrush}" />
+
+            <!-- Section 2: Dialysis Machine Data -->
+            <StackPanel Spacing="8">
+              <TextBlock Text="2. Dialysis Machine Data" Classes="card-title" />
+
+              <Grid ColumnDefinitions="*,8,*,8,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,8">
+                  <TextBlock Text="Dialyzer Filter" Classes="field-label" />
+                  <TextBox x:Name="MachineDialyzerTextBox" Classes="clinical" Text="{Binding DialyzerModel}" Watermark="e.g. FX-80" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,8">
+                  <TextBlock Text="Filter Area (m²)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding SurfaceAreaM2Text}" Watermark="e.g. 1.8" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,8">
+                  <TextBlock Text="Session Time (min)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding DurationMinText}" Watermark="e.g. 240" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,8">
+                  <TextBlock Text="Blood Flow (mL/min)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding QbText}" Watermark="e.g. 350" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,8">
+                  <TextBlock Text="Dialysate Flow (mL/min)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding QdText}" Watermark="e.g. 500" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,8">
+                  <TextBlock Text="Circuit Blood Thinner" Classes="field-label" />
+                  <ComboBox Classes="clinical"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding RxNormCatalogItems}"
+                            SelectedItem="{Binding SelectedAnticoagulantCatalog}"
+                            PlaceholderText="Select...">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding GenericName}" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,8">
+                  <TextBlock Text="Bath K+ (mEq/L)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding PotassiumMeqLText}" Watermark="e.g. 2" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,8">
+                  <TextBlock Text="Bath Ca2+ (mEq/L)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding CalciumMeqLText}" Watermark="e.g. 1.25" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="4" Margin="0,0,0,8">
+                  <TextBlock Text="Bath Na+ (mEq/L)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding SodiumMeqLText}" Watermark="e.g. 138" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="0">
+                  <TextBlock Text="Bicarbonate (mEq/L)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding BicarbonateMeqLText}" Watermark="e.g. 32" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="2">
+                  <TextBlock Text="Bolus Dose (units)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding HeparinBolusText}" Watermark="e.g. 2000" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="4">
+                  <TextBlock Text="Hourly Rate (units/h)" Classes="field-label" />
+                  <TextBox Classes="clinical" Text="{Binding HeparinHourlyText}" Watermark="e.g. 500" />
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,16,Auto" Margin="0,8,0,0">
+                <TextBox Grid.Column="0"
+                         Classes="clinical"
+                         Text="{Binding PrescriptionRationaleText}"
+                         Watermark="Optional note for bedside nurse..." />
+
+                <Button x:Name="SaveMachineSettingsButton"
+                        Grid.Column="2"
+                        Classes="pill primary"
+                        Command="{Binding SignPrescriptionCommand}"
+                        Content="Save &amp; Send to Machine"
+                        Padding="24,8" />
+              </Grid>
+
+              <TextBlock Text="{Binding RxStatusMessage}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource SafeTealBrush}"
+                         IsVisible="{Binding !IsRxError}"
+                         TextWrapping="Wrap" />
+
+              <TextBlock Text="{Binding RxStatusMessage}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource HighRedInkBrush}"
+                         IsVisible="{Binding IsRxError}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Right Elevated Card: Active Machine Profile (24px Tabular KPI Contrast) -->
+        <Border Grid.Column="2" Classes="surface-card compact" VerticalAlignment="Top">
+          <StackPanel Spacing="16">
+            <TextBlock Text="Active Machine Profile" Classes="card-title" />
+
+            <Border Classes="recessed-box">
+              <StackPanel Spacing="4">
+                <TextBlock Text="TARGET DRY WEIGHT" Classes="kicker" />
+                <TextBlock Text="{Binding FormattedCurrentDryWeight}"
+                           FontFamily="{StaticResource ClinicalMonoFont}"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource InkBrush}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="recessed-box">
+              <StackPanel Spacing="4">
+                <TextBlock Text="CURRENT MACHINE SETUP" Classes="kicker" />
+                <TextBlock Text="{Binding FormattedActiveBathSummary}"
+                           FontSize="14"
+                           Foreground="{StaticResource InkBrush}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="recessed-box">
+              <StackPanel Spacing="4">
+                <TextBlock Text="CIRCUIT BLOOD THINNER" Classes="kicker" />
+                <TextBlock Text="{Binding FormattedActiveHeparinSummary}"
+                           FontSize="14"
+                           Foreground="{StaticResource InkBrush}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

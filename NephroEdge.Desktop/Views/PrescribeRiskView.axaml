@@ -1,0 +1,290 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:NephroEdge.Desktop.ViewModels"
+             xmlns:views="clr-namespace:NephroEdge.Desktop.Views"
+             x:Class="NephroEdge.Desktop.Views.PrescribeRiskView"
+             x:DataType="vm:SafetyRxWorkbenchViewModel">
+  <UserControl.Styles>
+    <!-- Grayscale-First Semantic Accent Bar (Shared Palette Tokens Only) -->
+    <Style Selector="Border.risk-accent-stripe">
+      <Setter Property="Background" Value="{StaticResource BorderStrongBrush}" />
+    </Style>
+    <Style Selector="Border.risk-accent-stripe.high">
+      <Setter Property="Background" Value="{StaticResource HighRedBrush}" />
+    </Style>
+    <Style Selector="Border.risk-accent-stripe.moderate">
+      <Setter Property="Background" Value="{StaticResource MediumAmberBrush}" />
+    </Style>
+    <Style Selector="Border.risk-accent-stripe.low">
+      <Setter Property="Background" Value="{StaticResource SafeTealBrush}" />
+    </Style>
+
+    <Style Selector="Border.risk-tier-pill">
+      <Setter Property="Background" Value="{StaticResource BrandNavyBrush}" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style Selector="Border.risk-tier-pill.high">
+      <Setter Property="Background" Value="{StaticResource HighRedInkBrush}" />
+    </Style>
+    <Style Selector="Border.risk-tier-pill.moderate">
+      <Setter Property="Background" Value="{StaticResource MediumAmberInkBrush}" />
+    </Style>
+    <Style Selector="Border.risk-tier-pill.low">
+      <Setter Property="Background" Value="{StaticResource SafeTealBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,16,16" Spacing="16">
+
+      <!-- Calm Header -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="Prescribe &amp; ML Risk" Classes="page-title" />
+        <TextBlock Text="Select a medication to verify safety and compute the live ML session risk score."
+                   Classes="page-subtitle" />
+      </StackPanel>
+
+      <!-- Main 2-Column Layout -->
+      <Grid ColumnDefinitions="0.90*,16,1.10*">
+
+        <!-- Left Elevated Card: Medication Prescription Picker -->
+        <Border Grid.Column="0" Classes="surface-card compact" VerticalAlignment="Top">
+          <StackPanel Spacing="16">
+            <TextBlock Text="Prescribe Medication" Classes="card-title" />
+
+            <StackPanel>
+              <TextBlock Text="Select Medication" Classes="field-label" />
+              <ComboBox x:Name="DrugPickerComboBox"
+                        Classes="clinical"
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding DrugOptions}"
+                        SelectedItem="{Binding SelectedDrugOption, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Spacing="2" Margin="0,2">
+                      <TextBlock Text="{Binding DisplayName}"
+                                 FontSize="14"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource InkBrush}" />
+                      <TextBlock Text="{Binding RoleSummary}"
+                                 FontSize="12"
+                                 Foreground="{StaticResource SubtleInkBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Text="Kidney Function — CrCl (mL/min)" Classes="field-label" />
+              <TextBox x:Name="PrescribeCrClTextBox"
+                       Classes="clinical"
+                       Text="{Binding EstimatedCrClText}"
+                       Watermark="e.g. 10" />
+            </StackPanel>
+
+            <Button x:Name="PrescribeAndCheckMlButton"
+                    Classes="pill primary"
+                    Command="{Binding PrescribeAndCheckCommand}"
+                    Content="Prescribe &amp; Check ML Risk"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="16,12" />
+
+            <TextBlock Text="{Binding PrescribeActionStatus}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource MutedInkBrush}"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding PrescribeActionStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Right Elevated Card: Clear 3-Level Visual Hierarchy (Zero Clutter by Default) -->
+        <Border Grid.Column="2" Classes="surface-card compact" VerticalAlignment="Top">
+          <StackPanel Spacing="16">
+            <TextBlock Text="ML Risk &amp; Drug Safety" Classes="card-title" />
+
+            <!-- 1. Hero ML Risk Score: Elevated Neutral Surface + Crisp 6px Semantic Left Bar -->
+            <Border x:Name="MlRiskHeroCard"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    ClipToBounds="True">
+              <Grid ColumnDefinitions="6,*">
+                <Border Grid.Column="0"
+                        Classes="risk-accent-stripe"
+                        Classes.high="{Binding IsRiskHigh}"
+                        Classes.moderate="{Binding IsRiskModerate}"
+                        Classes.low="{Binding IsRiskLow}" />
+
+                <Grid Grid.Column="1" ColumnDefinitions="Auto,24,*" Margin="16" VerticalAlignment="Center">
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="ML RISK"
+                               Classes="kicker"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Name="MlRiskPercentText"
+                               Text="{Binding PlainRiskPercentText}"
+                               FontFamily="{StaticResource ClinicalMonoFont}"
+                               FontSize="36"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource InkBrush}"
+                               HorizontalAlignment="Center" />
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
+                    <Border Classes="risk-tier-pill"
+                            Classes.high="{Binding IsRiskHigh}"
+                            Classes.moderate="{Binding IsRiskModerate}"
+                            Classes.low="{Binding IsRiskLow}"
+                            HorizontalAlignment="Left">
+                      <TextBlock Text="{Binding PlainRiskTierText}"
+                                 FontSize="12"
+                                 FontWeight="Bold"
+                                 Foreground="{StaticResource SurfaceBrush}" />
+                    </Border>
+                    <TextBlock Text="{Binding PlainRiskShortLine}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource InkBrush}"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </Border>
+
+            <!-- 2. Distinct Soft-Tinted Drug Safety Verdict Callout -->
+            <Border x:Name="DrugSafetyVerdictCard"
+                    Background="{StaticResource SafeTealSoftBrush}"
+                    BorderBrush="{StaticResource SafeTealBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16"
+                    IsVisible="{Binding !HasAdeConflicts}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding PlainDrugVerdictTitle}"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource SafeTealInkBrush}" />
+                <TextBlock Text="{Binding PlainDrugVerdictDetail}"
+                           FontSize="14"
+                           Foreground="{StaticResource MutedInkBrush}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border x:Name="DrugBlockedVerdictCard"
+                    Background="{StaticResource HighRedSoftBrush}"
+                    BorderBrush="{StaticResource HighRedBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16"
+                    IsVisible="{Binding HasAdeConflicts}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding PlainDrugVerdictTitle}"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource HighRedInkBrush}" />
+                <TextBlock Text="{Binding PlainDrugVerdictDetail}"
+                           FontSize="14"
+                           Foreground="{StaticResource HighRedInkBrush}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <!-- 3. ON-DEMAND EXPLANATION TOGGLE (Hidden Until Doctor Asks) -->
+            <Button x:Name="ToggleExplanationButton"
+                    Classes="pill secondary"
+                    Command="{Binding ToggleExplanationCommand}"
+                    Content="{Binding ExplanationToggleText}"
+                    HorizontalAlignment="Left"
+                    Padding="16,8" />
+
+            <!-- Detailed Explanation Drawer — Strictly Collapsed Unless Requested -->
+            <Border x:Name="OnDemandExplanationPanel"
+                    IsVisible="{Binding IsExplanationExpanded}"
+                    Classes="recessed-box">
+              <StackPanel Spacing="16">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Why This ML Risk Score?"
+                             FontSize="14"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource InkBrush}" />
+                  <ItemsControl ItemsSource="{Binding Top3Drivers}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,8"
+                                Margin="0,0,0,8">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                              <TextBlock Text="{Binding FeatureName, Converter={x:Static views:SafetyRxWorkbenchView.DriverNameConverter}}"
+                                         FontSize="14"
+                                         FontWeight="SemiBold"
+                                         Foreground="{StaticResource InkBrush}" />
+                              <TextBlock FontSize="12" Foreground="{StaticResource MutedInkBrush}" TextWrapping="Wrap">
+                                <Run Text="Observed: " FontWeight="SemiBold" />
+                                <Run Text="{Binding ObservedValueText, Converter={x:Static views:SafetyRxWorkbenchView.DriverValueConverter}}" />
+                                <Run Text="  ·  Target: " FontWeight="SemiBold" />
+                                <Run Text="{Binding ReferenceThresholdText, Converter={x:Static views:SafetyRxWorkbenchView.DriverValueConverter}}" />
+                              </TextBlock>
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Background="{StaticResource SafeTealSoftBrush}"
+                                    CornerRadius="8"
+                                    Padding="8,4"
+                                    VerticalAlignment="Center">
+                              <TextBlock Text="{Binding RuleOrShapWeight, StringFormat='Impact {0:0.##}'}"
+                                         FontFamily="{StaticResource ClinicalMonoFont}"
+                                         FontSize="12"
+                                         FontWeight="Bold"
+                                         Foreground="{StaticResource SafeTealBrush}" />
+                            </Border>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="4" IsVisible="{Binding HasAdeConflicts}">
+                  <TextBlock Text="Drug Interaction Details"
+                             FontSize="14"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource MediumAmberInkBrush}" />
+                  <ItemsControl ItemsSource="{Binding Conflicts}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock FontSize="12" Foreground="{StaticResource MutedInkBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                          <Run Text="• " FontWeight="Bold" />
+                          <Run Text="{Binding MechanismSummary, Converter={x:Static views:SafetyRxWorkbenchView.ConflictSummaryConverter}}" />
+                        </TextBlock>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Anemia &amp; Clinical Reference"
+                             FontSize="14"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource InkBrush}" />
+                  <TextBlock Text="{Binding FormattedTitrationSummary}"
+                             FontSize="12"
+                             Foreground="{StaticResource MutedInkBrush}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
