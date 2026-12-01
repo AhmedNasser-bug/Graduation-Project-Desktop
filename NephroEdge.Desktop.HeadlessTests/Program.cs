@@ -12,7 +12,17 @@ public static class Program
     {
         try
         {
-            DesktopUxIterationTests.RunAllIterations();
+            bool runLegacyUxAudit = args.Length > 0 &&
+                string.Equals(args[0], "--legacy-ux-audit", StringComparison.OrdinalIgnoreCase);
+
+            FirstRunTutorialTests.RunAll();
+            Console.WriteLine("[FIRST-RUN TUTORIAL & 4-STEP WORKFLOW SUITE] ALL ASSERTIONS PASSED.");
+
+            if (runLegacyUxAudit)
+            {
+                DesktopUxIterationTests.RunAllIterations();
+            }
+
             return 0;
         }
         catch (Exception ex)

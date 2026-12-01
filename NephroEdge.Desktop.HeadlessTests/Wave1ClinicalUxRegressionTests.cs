@@ -111,6 +111,10 @@ public static class Wave1ClinicalUxRegressionTests
             CrossScreenGeometryAuditor.AuditIsmpTypography(stickyBanner, "StickyPatientBanner");
         });
 
+        var patientIntakeView = FindRequiredDescendant<PatientIntakeView>(window);
+        var machineSettingsView = FindRequiredDescendant<MachineSettingsView>(window);
+        var prescribeRiskView = FindRequiredDescendant<PrescribeRiskView>(window);
+
         foreach (WorkspaceTab tab in Enum.GetValues<WorkspaceTab>())
         {
             mainVm.SelectWorkspaceTab(tab);
@@ -118,8 +122,11 @@ public static class Wave1ClinicalUxRegressionTests
 
             Control view = tab switch
             {
-                WorkspaceTab.ShiftGrid => shiftGridView,
+                WorkspaceTab.PatientIntake => patientIntakeView,
                 WorkspaceTab.PatientAnalytics => analyticsView,
+                WorkspaceTab.MachineSettings => machineSettingsView,
+                WorkspaceTab.PrescribeRisk => prescribeRiskView,
+                WorkspaceTab.ShiftGrid => shiftGridView,
                 WorkspaceTab.SafetyRxWorkbench => safetyRxView,
                 WorkspaceTab.SyncMonitor => syncMonitorView,
                 _ => throw new ArgumentOutOfRangeException(nameof(tab))
@@ -136,7 +143,7 @@ public static class Wave1ClinicalUxRegressionTests
             CrossScreenGeometryAuditor.AuditNoRedOnTechnicalSync(shiftSyncBtn, "ShiftGrid.ShiftSyncNoticeBanner");
             CrossScreenGeometryAuditor.AuditNoRedOnTechnicalSync(syncMonitorView, "SyncMonitorView");
         });
-        Console.WriteLine("  -> Checked jargon, ISMP typography, and Red-reserve across all 4 tabs.");
+        Console.WriteLine("  -> Checked jargon, ISMP typography, and Red-reserve across all tabs.");
 
         // -----------------------------------------------------------------
         // ITERATION 27: Real Keyboard Shortcuts (Ctrl+1..4, F5, Ctrl+R, Esc, Enter)
@@ -149,19 +156,22 @@ public static class Wave1ClinicalUxRegressionTests
                 $"Ctrl+2 must switch to PatientAnalytics, got {mainVm.ActiveTab}.");
 
             PressKeyCombo(window, Key.D3, RawInputModifiers.Control);
-            Assert(mainVm.ActiveTab == WorkspaceTab.SafetyRxWorkbench,
-                $"Ctrl+3 must switch to SafetyRxWorkbench, got {mainVm.ActiveTab}.");
+            Assert(mainVm.ActiveTab == WorkspaceTab.MachineSettings,
+                $"Ctrl+3 must switch to MachineSettings, got {mainVm.ActiveTab}.");
 
             PressKeyCombo(window, Key.D4, RawInputModifiers.Control);
-            Assert(mainVm.ActiveTab == WorkspaceTab.SyncMonitor,
-                $"Ctrl+4 must switch to SyncMonitor, got {mainVm.ActiveTab}.");
+            Assert(mainVm.ActiveTab == WorkspaceTab.PrescribeRisk,
+                $"Ctrl+4 must switch to PrescribeRisk, got {mainVm.ActiveTab}.");
 
             PressKeyCombo(window, Key.D1, RawInputModifiers.Control);
-            Assert(mainVm.ActiveTab == WorkspaceTab.ShiftGrid,
-                $"Ctrl+1 must switch to ShiftGrid, got {mainVm.ActiveTab}.");
+            Assert(mainVm.ActiveTab == WorkspaceTab.PatientIntake,
+                $"Ctrl+1 must switch to PatientIntake, got {mainVm.ActiveTab}.");
 
             PressKeyCombo(window, Key.F5, RawInputModifiers.None);
             PressKeyCombo(window, Key.R, RawInputModifiers.Control);
+
+            mainVm.SelectWorkspaceTab(WorkspaceTab.ShiftGrid);
+            PumpUi(window);
 
             // Esc clears ShiftGrid search filter
             var searchBox = FindRequired<TextBox>(shiftGridView, "SearchFilterTextBox");
