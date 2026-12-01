@@ -2,6 +2,18 @@
 
 All notable changes to the NephroEdge Clinic Workstation Desktop (`Graduation-Project-Desktop`) are documented in this file.
 
+## [0.2.3.0] - 2026-12-01
+
+### Added
+- Repo-owned design system documentation (`DESIGN.md`) codifying typography, surface hierarchy, semantic safety colors, and progressive-disclosure rules across the desktop workstation.
+- Built-in zero-training **4-Step Guided Tutorial** (`FirstRunTutorialBanner.axaml`, `TutorialCoachViewModel.cs`) that auto-launches on an empty clinic workspace and walks clinicians step-by-step from Patient Intake through Lab Analysis, Machine Settings, and Prescribe & ML Risk.
+- Dedicated single-responsibility task views and view models for the streamlined 4-step workflow: `PatientIntakeView`, `PatientIntakeViewModel`, `MachineSettingsView`, `PrescribeRiskView`, and `DrugOptionItem`.
+- Deterministic `FirstRunTutorialTests` suite verifying empty-workspace startup (0 pre-seeded Mendeley rows by default), end-to-end 4-step SQLite persistence, live Potassium `6.5 mmol/L` panic flagging, Enoxaparin `CrCl 10` contraindication blocking, collapsed-by-default on-demand clinical explanations, optional `NEPHROEDGE_TUTORIAL_SHOTS_DIR` visual capture, and cross-viewport (`1366x820`, `1024x700`) render integrity.
+
+### Changed
+- Streamlined `MainWindow.axaml`, `WorkspaceTab.cs`, `StickyPatientBanner.axaml`, `AnalyticsView.axaml`, `MedTechTheme.axaml`, `MainWindowViewModel.cs`, and `SafetyRxWorkbenchViewModel.cs` per the Refactoring UI audit: reduced visual chrome, elevated typographic hierarchy, removed upfront demo-seed clutter on fresh startup, and made ML clinical explanations strictly on-demand.
+- Updated `NephroEdge.Desktop.HeadlessTests/Program.cs` so the default test runner (`setup.ps1`, `setup.sh`, `Dockerfile`) runs `FirstRunTutorialTests` and gates the deprecated pre-v0.2.3.0 `ShiftGridView` layout audit behind `--legacy-ux-audit`.
+
 ## [0.2.2.0] - 2026-11-15
 
 ### Added
