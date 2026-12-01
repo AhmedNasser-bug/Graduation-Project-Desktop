@@ -102,12 +102,31 @@ public sealed class SafetyRxWorkbenchViewModel : ObservableObject
     private string _fhirBundleJsonText = string.Empty;
     private bool _isFhirDrawerExpanded;
 
+    // 4-Task Simplified UI: Plain-English Prescribe & On-Demand Explanations (Hidden Until Requested)
+    private readonly Action? _onMachineSettingsSaved;
+    private readonly Action? _onDrugRiskEvaluated;
+    private DrugOptionItem? _selectedDrugOption;
+    private bool _isExplanationExpanded;
+    private string _plainRiskPercentText = "--%";
+    private string _plainRiskTierText = "READY";
+    private string _plainRiskShortLine = "Select a medication and run ML risk check.";
+    private bool _isRiskHigh;
+    private bool _isRiskModerate;
+    private bool _isRiskLow;
+    private string _plainDrugVerdictTitle = "Ready to Check";
+    private string _plainDrugVerdictDetail = "Pick a medication on the left and click 'Prescribe & Check ML Risk'.";
+    private string _prescribeActionStatus = string.Empty;
+
     public SafetyRxWorkbenchViewModel(
         IServiceScopeFactory scopeFactory,
-        Action<string>? onPatientRecordUpdated = null)
+        Action<string>? onPatientRecordUpdated = null,
+        Action? onMachineSettingsSaved = null,
+        Action? onDrugRiskEvaluated = null)
     {
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _onPatientRecordUpdated = onPatientRecordUpdated;
+        _onMachineSettingsSaved = onMachineSettingsSaved;
+        _onDrugRiskEvaluated = onDrugRiskEvaluated;
 
         SaveDryWeightCommand = new RelayCommand(ExecuteSaveDryWeight);
         SignPrescriptionCommand = new RelayCommand(ExecuteSignPrescription);
@@ -115,7 +134,10 @@ public sealed class SafetyRxWorkbenchViewModel : ObservableObject
         EvaluateSafetyCommand = new RelayCommand(ExecuteEvaluateSafety);
         ExportFhirBundleCommand = new RelayCommand(ExecuteExportFhirBundle);
         ToggleFhirDrawerCommand = new RelayCommand(() => IsFhirDrawerExpanded = !IsFhirDrawerExpanded);
+        ToggleExplanationCommand = new RelayCommand(() => IsExplanationExpanded = !IsExplanationExpanded);
+        PrescribeAndCheckCommand = new RelayCommand(ExecutePrescribeAndCheck);
 
+        InitializeDrugOptions();
         FormattedSampleTallManAlert = BuildIsmpSampleTallManBanner();
         LoadRxNormCatalog();
     }
@@ -205,6 +227,95 @@ public sealed class SafetyRxWorkbenchViewModel : ObservableObject
     public RelayCommand ExportFhirBundleCommand { get; }
 
     public RelayCommand ToggleFhirDrawerCommand { get; }
+
+    public RelayCommand ToggleExplanationCommand { get; }
+
+    public RelayCommand PrescribeAndCheckCommand { get; }
+
+    public ObservableCollection<DrugOptionItem> DrugOptions { get; } = new();
+
+    public DrugOptionItem? SelectedDrugOption
+    {
+        get => _selectedDrugOption;
+        set
+        {
+            if (SetProperty(ref _selectedDrugOption, value) && value is not null)
+            {
+                CandidateConcomitantRxCui = value.RxNormCui;
+            }
+        }
+    }
+
+    public bool IsExplanationExpanded
+    {
+        get => _isExplanationExpanded;
+        set
+        {
+            if (SetProperty(ref _isExplanationExpanded, value))
+            {
+                OnPropertyChanged(nameof(ExplanationToggleText));
+            }
+        }
+    }
+
+    public string ExplanationToggleText =>
+        IsExplanationExpanded
+            ? "Hide Explanation & Clinical Details ▴"
+            : "Show Explanation & Clinical Details ▾";
+
+    public string PlainRiskPercentText
+    {
+        get => _plainRiskPercentText;
+        private set => SetProperty(ref _plainRiskPercentText, value);
+    }
+
+    public string PlainRiskTierText
+    {
+        get => _plainRiskTierText;
+        private set => SetProperty(ref _plainRiskTierText, value);
+    }
+
+    public string PlainRiskShortLine
+    {
+        get => _plainRiskShortLine;
+        private set => SetProperty(ref _plainRiskShortLine, value);
+    }
+
+    public bool IsRiskHigh
+    {
+        get => _isRiskHigh;
+        private set => SetProperty(ref _isRiskHigh, value);
+    }
+
+    public bool IsRiskModerate
+    {
+        get => _isRiskModerate;
+        private set => SetProperty(ref _isRiskModerate, value);
+    }
+
+    public bool IsRiskLow
+    {
+        get => _isRiskLow;
+        private set => SetProperty(ref _isRiskLow, value);
+    }
+
+    public string PlainDrugVerdictTitle
+    {
+        get => _plainDrugVerdictTitle;
+        private set => SetProperty(ref _plainDrugVerdictTitle, value);
+    }
+
+    public string PlainDrugVerdictDetail
+    {
+        get => _plainDrugVerdictDetail;
+        private set => SetProperty(ref _plainDrugVerdictDetail, value);
+    }
+
+    public string PrescribeActionStatus
+    {
+        get => _prescribeActionStatus;
+        private set => SetProperty(ref _prescribeActionStatus, value);
+    }
 
     public bool HasPatientSelected
     {
@@ -654,6 +765,16 @@ public sealed class SafetyRxWorkbenchViewModel : ObservableObject
         Conflicts.Clear();
         _lastSessionConfigInput = null;
         _lastSessionConfigResult = null;
+        PlainRiskPercentText = "--%";
+        PlainRiskTierText = "READY";
+        PlainRiskShortLine = "Add or select a patient to compute ML risk.";
+        IsRiskHigh = false;
+        IsRiskModerate = false;
+        IsRiskLow = false;
+        PlainDrugVerdictTitle = "Ready to Check";
+        PlainDrugVerdictDetail = "Pick a medication on the left and click 'Prescribe & Check ML Risk'.";
+        PrescribeActionStatus = string.Empty;
+        IsExplanationExpanded = false;
         OnPropertyChanged(nameof(HasAdeConflicts));
         OnPropertyChanged(nameof(AdeSafetySummaryPillText));
     }
@@ -1035,6 +1156,82 @@ public sealed class SafetyRxWorkbenchViewModel : ObservableObject
 
         OnPropertyChanged(nameof(HasAdeConflicts));
         OnPropertyChanged(nameof(AdeSafetySummaryPillText));
+        UpdatePlainRiskAndDrugSummary(risk, cdss);
+    }
+
+    private void InitializeDrugOptions()
+    {
+        DrugOptions.Clear();
+        DrugOptions.Add(new DrugOptionItem("67108", "Enoxaparin (LMWH)", "Blood thinner — high bleeding risk in severe kidney failure"));
+        DrugOptions.Add(new DrugOptionItem("10582", "Epoetin Alfa", "Anemia management (ESA)"));
+        DrugOptions.Add(new DrugOptionItem("197817", "Iron Sucrose", "IV iron supplement"));
+        DrugOptions.Add(new DrugOptionItem("725828", "Sevelamer Carbonate", "Phosphate binder"));
+        DrugOptions.Add(new DrugOptionItem("1901", "Calcium Gluconate", "Electrolyte stabilization"));
+        DrugOptions.Add(new DrugOptionItem("5224", "Unfractionated Heparin", "Dialysis circuit anticoagulant"));
+        _selectedDrugOption = DrugOptions[0];
+        _estimatedCrClText = "10";
+    }
+
+    private void ExecutePrescribeAndCheck()
+    {
+        if (_currentPatientId is null)
+        {
+            PrescribeActionStatus = "Add or select a patient first.";
+            return;
+        }
+
+        if (SelectedDrugOption is not null)
+        {
+            CandidateConcomitantRxCui = SelectedDrugOption.RxNormCui;
+        }
+
+        IsExplanationExpanded = false;
+        ExecuteEvaluateSafety();
+
+        string drugName = SelectedDrugOption?.DisplayName ?? "Selected medication";
+        PrescribeActionStatus = HasAdeConflicts
+            ? $"{drugName} blocked by safety check — see verdict on the right."
+            : $"{drugName} cleared — ML risk score updated.";
+        _onDrugRiskEvaluated?.Invoke();
+    }
+
+    private void UpdatePlainRiskAndDrugSummary(
+        IntradialyticRiskAssessmentResult risk,
+        ComprehensiveDecisionSupportResult cdss)
+    {
+        double pct = Math.Round(risk.IdhProbabilityScore * 100.0, 0);
+        PlainRiskPercentText = $"{pct.ToString("0", CultureInfo.InvariantCulture)}%";
+
+        bool high = risk.AlarmPriority == AlarmPriorityTier.HighRed || pct >= 50.0;
+        bool mod = !high && (risk.AlarmPriority == AlarmPriorityTier.MediumYellow || pct >= 20.0);
+        IsRiskHigh = high;
+        IsRiskModerate = mod;
+        IsRiskLow = !high && !mod;
+
+        PlainRiskTierText = high ? "HIGH RISK" : mod ? "MODERATE RISK" : "LOW RISK";
+        PlainRiskShortLine = high
+            ? "High risk of blood pressure drop during dialysis."
+            : mod
+                ? "Elevated fluid removal or blood pressure sensitivity."
+                : "Stable — vital readings are within safe range.";
+
+        if (cdss.Conflicts.Count > 0)
+        {
+            var first = cdss.Conflicts[0];
+            PlainDrugVerdictTitle = "Blocked — Do Not Prescribe";
+            PlainDrugVerdictDetail = SanitizeIsmpText(first.ClinicalGuidance);
+        }
+        else if (string.IsNullOrWhiteSpace(CandidateConcomitantRxCui))
+        {
+            PlainDrugVerdictTitle = "No Drug Selected Yet";
+            PlainDrugVerdictDetail = "Choose a medication and click 'Prescribe & Check ML Risk'.";
+        }
+        else
+        {
+            string drugName = SelectedDrugOption?.DisplayName ?? FormatRxNormDisplay(CandidateConcomitantRxCui);
+            PlainDrugVerdictTitle = $"Safe to Prescribe — {drugName}";
+            PlainDrugVerdictDetail = "No renal dosing or drug-interaction conflicts found for this patient.";
+        }
     }
 
     private void ExecuteSaveDryWeight()
@@ -1245,7 +1442,8 @@ public sealed class SafetyRxWorkbenchViewModel : ObservableObject
 
             IsRxError = false;
             RxStatusMessage = SanitizeIsmpText(
-                $"Prescription signed ({FormatCleanRouteDoseText(directive.IsmpFormattedDoseText)}) and sent to bedside nursing ({ClinicalDisplayFormatter.FormatHandshakeStatus(directive.Status)}).");
+                $"Machine settings saved and sent to bedside nursing ({FormatCleanRouteDoseText(directive.IsmpFormattedDoseText)}).");
+            _onMachineSettingsSaved?.Invoke();
         }
         catch (Exception ex) when (ex is SqliteException or InvalidOperationException or ArgumentException)
         {

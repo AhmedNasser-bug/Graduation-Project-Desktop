@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:NephroEdge.Desktop.ViewModels"
+             x:Class="NephroEdge.Desktop.Controls.FirstRunTutorialBanner"
+             x:DataType="vm:TutorialCoachViewModel"
+             IsVisible="{Binding IsVisible}">
+  <UserControl.Styles>
+    <Style Selector="Button.step-chip">
+      <Setter Property="Background" Value="{StaticResource BrandAdmiralBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrandAdmiralBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource DarkMutedInkBrush}" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.step-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BrandAdmiralBorderBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="Button.step-chip.active">
+      <Setter Property="Background" Value="{StaticResource SafeTealBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrandTealLightTextBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource SurfaceBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.step-chip.done">
+      <Setter Property="Background" Value="{StaticResource SafeTealDarkBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrandTealAccentBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource BrandTealLightTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="TutorialCoachBannerBorder"
+          Background="{StaticResource BrandNavyBrush}"
+          BorderBrush="{StaticResource BrandTealAccentBrush}"
+          BorderThickness="0,0,0,2"
+          Padding="24,8">
+    <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+      <!-- Single-Row Step Strip (Never Wraps Even at 1024px) -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Text="{Binding StepCounterText}"
+                     FontSize="12"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource BrandTealLightTextBrush}"
+                     VerticalAlignment="Center" />
+
+          <Button x:Name="TutorialStep1Button"
+                  Classes="step-chip"
+                  Classes.active="{Binding IsStep1Active}"
+                  Classes.done="{Binding Step1Completed}"
+                  Command="{Binding GoToStepCommand}"
+                  CommandParameter="1"
+                  Content="1. Patient" />
+
+          <Button x:Name="TutorialStep2Button"
+                  Classes="step-chip"
+                  Classes.active="{Binding IsStep2Active}"
+                  Classes.done="{Binding Step2Completed}"
+                  Command="{Binding GoToStepCommand}"
+                  CommandParameter="2"
+                  Content="2. Analysis" />
+
+          <Button x:Name="TutorialStep3Button"
+                  Classes="step-chip"
+                  Classes.active="{Binding IsStep3Active}"
+                  Classes.done="{Binding Step3Completed}"
+                  Command="{Binding GoToStepCommand}"
+                  CommandParameter="3"
+                  Content="3. Machine" />
+
+          <Button x:Name="TutorialStep4Button"
+                  Classes="step-chip"
+                  Classes.active="{Binding IsStep4Active}"
+                  Classes.done="{Binding Step4Completed}"
+                  Command="{Binding GoToStepCommand}"
+                  CommandParameter="4"
+                  Content="4. Prescribe &amp; Risk" />
+        </StackPanel>
+
+        <Button x:Name="DismissTutorialButton"
+                Grid.Column="1"
+                Background="Transparent"
+                BorderThickness="0"
+                Foreground="{StaticResource DarkMutedInkBrush}"
+                FontSize="12"
+                FontWeight="Medium"
+                Padding="8,4"
+                Cursor="Hand"
+                Command="{Binding DismissCommand}"
+                Content="Hide ✕" />
+      </Grid>
+
+      <!-- Bounded Single-Line Guidance Grid: Truncates Cleanly Before Action Buttons -->
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <Grid Grid.Column="0"
+              ColumnDefinitions="Auto,Auto,*"
+              ColumnSpacing="8"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+          <TextBlock x:Name="TutorialTitleText"
+                     Grid.Column="0"
+                     Text="{Binding CurrentTitle}"
+                     FontSize="14"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource SurfaceBrush}"
+                     VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Text="—"
+                     FontSize="14"
+                     Foreground="{StaticResource BrandTealLightTextBrush}"
+                     VerticalAlignment="Center" />
+          <TextBlock x:Name="TutorialInstructionText"
+                     Grid.Column="2"
+                     Text="{Binding CurrentInstruction}"
+                     FontSize="12"
+                     Foreground="{StaticResource DarkSoftInkBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+        </Grid>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="TutorialBackButton"
+                  IsVisible="{Binding CanGoBack}"
+                  Background="{StaticResource BrandAdmiralBrush}"
+                  BorderBrush="{StaticResource BrandAdmiralBorderBrush}"
+                  BorderThickness="1"
+                  Foreground="{StaticResource SurfaceBrush}"
+                  CornerRadius="8"
+                  Padding="12,4"
+                  FontSize="12"
+                  FontWeight="SemiBold"
+                  Cursor="Hand"
+                  Command="{Binding PreviousStepCommand}"
+                  Content="← Back" />
+
+          <Button x:Name="TutorialNextButton"
+                  Background="{StaticResource SafeTealBrush}"
+                  BorderBrush="{StaticResource BrandTealLightTextBrush}"
+                  BorderThickness="1"
+                  Foreground="{StaticResource SurfaceBrush}"
+                  CornerRadius="8"
+                  Padding="16,4"
+                  FontSize="12"
+                  FontWeight="Bold"
+                  Cursor="Hand"
+                  Command="{Binding NextStepCommand}"
+                  Content="{Binding PrimaryButtonText}" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

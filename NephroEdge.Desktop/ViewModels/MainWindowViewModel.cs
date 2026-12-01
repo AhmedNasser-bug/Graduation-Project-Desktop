@@ -24,7 +24,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private readonly Action? _disposeOwnedResources;
     private readonly DispatcherTimer _alarmCadenceTimer;
 
-    private WorkspaceTab _activeTab = WorkspaceTab.ShiftGrid;
+    private WorkspaceTab _activeTab = WorkspaceTab.PatientIntake;
     private bool _highFlashOn = true;
     private bool _mediumFlashOn = true;
     private int _alarmTickCount;
@@ -34,6 +34,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private int _disposed;
 
     public StickyPatientBannerViewModel BannerVm { get; }
+    public TutorialCoachViewModel TutorialVm { get; }
+    public PatientIntakeViewModel PatientIntakeVm { get; }
     public ShiftGridViewModel ShiftGridVm { get; }
     public AnalyticsViewModel AnalyticsVm { get; }
     public SafetyRxWorkbenchViewModel SafetyRxVm { get; }
@@ -46,17 +48,24 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (SetProperty(ref _activeTab, value))
             {
-                OnPropertyChanged(nameof(IsShiftGridActive));
+                OnPropertyChanged(nameof(IsPatientIntakeActive));
                 OnPropertyChanged(nameof(IsAnalyticsActive));
+                OnPropertyChanged(nameof(IsMachineSettingsActive));
+                OnPropertyChanged(nameof(IsPrescribeRiskActive));
+                OnPropertyChanged(nameof(IsShiftGridActive));
                 OnPropertyChanged(nameof(IsSafetyRxActive));
                 OnPropertyChanged(nameof(IsSyncMonitorActive));
+                TutorialVm.SyncStepFromTab(value);
                 RefreshActiveWorkspace(value);
             }
         }
     }
 
-    public bool IsShiftGridActive => ActiveTab == WorkspaceTab.ShiftGrid;
+    public bool IsPatientIntakeActive => ActiveTab == WorkspaceTab.PatientIntake;
     public bool IsAnalyticsActive => ActiveTab == WorkspaceTab.PatientAnalytics;
+    public bool IsMachineSettingsActive => ActiveTab == WorkspaceTab.MachineSettings;
+    public bool IsPrescribeRiskActive => ActiveTab == WorkspaceTab.PrescribeRisk;
+    public bool IsShiftGridActive => ActiveTab == WorkspaceTab.ShiftGrid;
     public bool IsSafetyRxActive => ActiveTab == WorkspaceTab.SafetyRxWorkbench;
     public bool IsSyncMonitorActive => ActiveTab == WorkspaceTab.SyncMonitor;
 
@@ -78,12 +87,16 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         private set => SetProperty(ref _syncIndicatorDetailText, value);
     }
 
-    public RelayCommand NavigateShiftGridCommand { get; }
+    public RelayCommand NavigatePatientIntakeCommand { get; }
     public RelayCommand NavigateAnalyticsCommand { get; }
+    public RelayCommand NavigateMachineSettingsCommand { get; }
+    public RelayCommand NavigatePrescribeRiskCommand { get; }
+    public RelayCommand NavigateShiftGridCommand { get; }
     public RelayCommand NavigateSafetyRxCommand { get; }
     public RelayCommand NavigateSyncMonitorCommand { get; }
     public RelayCommand NavigateToTabCommand { get; }
     public RelayCommand RefreshActiveWorkspaceCommand { get; }
+    public RelayCommand ReplayTutorialCommand { get; }
 
     public MainWindowViewModel(
         IServiceScopeFactory scopeFactory,
@@ -96,10 +109,16 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         _restartWithBindModeAsync = restartWithBindModeAsync ?? throw new ArgumentNullException(nameof(restartWithBindModeAsync));
         _disposeOwnedResources = disposeOwnedResources;
 
+        TutorialVm = new TutorialCoachViewModel(SelectWorkspaceTab);
         BannerVm = new StickyPatientBannerViewModel(_scopeFactory, OnBannerPatientSelected);
+        PatientIntakeVm = new PatientIntakeViewModel(_scopeFactory, OnIntakePatientSaved, OnOpenPatientAnalysisFromIntake);
         ShiftGridVm = new ShiftGridViewModel(_scopeFactory, OnChildSelectPatientAndNavigate, NavigateToSyncMonitorAndFocus);
         AnalyticsVm = new AnalyticsViewModel(_scopeFactory, OnPatientRecordUpdated);
-        SafetyRxVm = new SafetyRxWorkbenchViewModel(_scopeFactory, OnPatientRecordUpdated);
+        SafetyRxVm = new SafetyRxWorkbenchViewModel(
+            _scopeFactory,
+            OnPatientRecordUpdated,
+            onMachineSettingsSaved: () => TutorialVm.MarkStepCompleted(3, autoAdvance: false),
+            onDrugRiskEvaluated: () => TutorialVm.MarkStepCompleted(4, autoAdvance: false));
         SyncMonitorVm = new SyncMonitorViewModel(
             _scopeFactory,
             _getSyncHost,
@@ -107,12 +126,16 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             OnSyncConflictResolved,
             OnOpenPatientChartFromSync);
 
-        NavigateShiftGridCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.ShiftGrid));
+        NavigatePatientIntakeCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.PatientIntake));
         NavigateAnalyticsCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.PatientAnalytics));
+        NavigateMachineSettingsCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.MachineSettings));
+        NavigatePrescribeRiskCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.PrescribeRisk));
+        NavigateShiftGridCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.ShiftGrid));
         NavigateSafetyRxCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.SafetyRxWorkbench));
         NavigateSyncMonitorCommand = new RelayCommand(() => SelectWorkspaceTab(WorkspaceTab.SyncMonitor));
         NavigateToTabCommand = new RelayCommand(HandleNavigateParameter);
         RefreshActiveWorkspaceCommand = new RelayCommand(RefreshCurrentWorkspace);
+        ReplayTutorialCommand = new RelayCommand(() => TutorialVm.RestartCommand.Execute(null));
 
         InitializeWorkspaceData();
 
@@ -276,6 +299,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         BannerVm.LoadPatients(preferredPatientId);
+        PatientIntakeVm.RefreshStoredPatients();
         ShiftGridVm.RefreshShiftBoard();
         BannerVm.UpdateShiftContext(ShiftGridVm.AllBedTiles);
 
@@ -285,6 +309,38 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         SafetyRxVm.LoadForPatient(selectedPatientId);
         SyncMonitorVm.RefreshDiagnostics();
         RefreshShellSyncIndicator();
+
+        // First-run empty database automatically launches the 4-step clinical tutorial on Step 1
+        if (BannerVm.AllPatients.Count == 0)
+        {
+            _activeTab = WorkspaceTab.PatientIntake;
+            TutorialVm.ActivateFirstRun();
+        }
+        else
+        {
+            _activeTab = WorkspaceTab.PatientIntake;
+        }
+        OnPropertyChanged(nameof(ActiveTab));
+        OnPropertyChanged(nameof(IsPatientIntakeActive));
+        OnPropertyChanged(nameof(IsAnalyticsActive));
+        OnPropertyChanged(nameof(IsMachineSettingsActive));
+        OnPropertyChanged(nameof(IsPrescribeRiskActive));
+        OnPropertyChanged(nameof(IsShiftGridActive));
+        OnPropertyChanged(nameof(IsSafetyRxActive));
+        OnPropertyChanged(nameof(IsSyncMonitorActive));
+    }
+
+    private void OnIntakePatientSaved(string patientId, bool autoAdvance)
+    {
+        OnPatientRecordUpdated(patientId);
+        PatientIntakeVm.RefreshStoredPatients();
+        TutorialVm.MarkStepCompleted(1, autoAdvance);
+    }
+
+    private void OnOpenPatientAnalysisFromIntake(string patientId)
+    {
+        OnChildSelectPatientAndNavigate(patientId, WorkspaceTab.PatientAnalytics);
+        TutorialVm.MarkStepCompleted(2, autoAdvance: false);
     }
 
     private void OnChildSelectPatientAndNavigate(string patientId, WorkspaceTab? targetTab)
@@ -367,6 +423,9 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     {
         switch (tab)
         {
+            case WorkspaceTab.PatientIntake:
+                PatientIntakeVm.RefreshStoredPatients();
+                break;
             case WorkspaceTab.ShiftGrid:
                 ShiftGridVm.RefreshShiftBoard();
                 BannerVm.UpdateShiftContext(ShiftGridVm.AllBedTiles);
@@ -375,6 +434,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             case WorkspaceTab.PatientAnalytics:
                 AnalyticsVm.LoadForPatient(BannerVm.SelectedPatientId);
                 break;
+            case WorkspaceTab.MachineSettings:
+            case WorkspaceTab.PrescribeRisk:
             case WorkspaceTab.SafetyRxWorkbench:
                 SafetyRxVm.LoadForPatient(BannerVm.SelectedPatientId);
                 break;
@@ -405,14 +466,17 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _alarmTickCount++;
-        _highFlashOn = !_highFlashOn;
-        if ((_alarmTickCount & 1) == 0)
+        if (IsShiftGridActive)
         {
-            _mediumFlashOn = !_mediumFlashOn;
-        }
+            _alarmTickCount++;
+            _highFlashOn = !_highFlashOn;
+            if ((_alarmTickCount & 1) == 0)
+            {
+                _mediumFlashOn = !_mediumFlashOn;
+            }
 
-        ShiftGridVm.ApplyFlashCadence(_highFlashOn, _mediumFlashOn);
+            ShiftGridVm.ApplyFlashCadence(_highFlashOn, _mediumFlashOn);
+        }
 
         if (_alarmTickCount % 6 == 0)
         {
